@@ -16,6 +16,7 @@ use App\Http\Controllers\WishlistController;
 use App\Http\Controllers\Api\AdminDashboardController;
 use App\Http\Controllers\Api\AdminStudentController;
 use App\Http\Controllers\Api\AdminCourseController;
+use App\Http\Controllers\Api\AdminCourseMaterialController;
 
 
 
@@ -83,6 +84,12 @@ Route::post('/logout', [AuthController::class, 'logout'])
         Route::post('/admin/courses', [AdminCourseController::class, 'store']);
         Route::put('/admin/courses/{id}', [AdminCourseController::class, 'update']);
         Route::delete('/admin/courses/{id}', [AdminCourseController::class, 'destroy']);
+        Route::get('/admin/courses/{id}', [AdminCourseController::class, 'show']);
+
+        Route::get('/admin/courses/{courseId}/materials',[AdminCourseMaterialController::class, 'index']);
+        Route::post('/admin/courses/{courseId}/materials',[AdminCourseMaterialController::class, 'store']);
+        Route::put('/admin/course-materials/{id}',[AdminCourseMaterialController::class, 'update']);
+        Route::delete('/admin/course-materials/{id}',[AdminCourseMaterialController::class, 'destroy']);
     });
 
 

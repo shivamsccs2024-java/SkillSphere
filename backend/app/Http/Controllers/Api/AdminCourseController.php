@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Course;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Storage;
 
 class AdminCourseController extends Controller
 {
@@ -36,91 +37,109 @@ class AdminCourseController extends Controller
         ]);
     }
 
+
     public function store(Request $request)
     {
-    $validated = $request->validate([
-        'title' => 'required|string|max:255',
-        'description' => 'nullable|string',
-        'category' => 'required|string|max:255',
-        'level' => 'required|string|max:255',
-        'price' => 'required|numeric|min:0',
-        'duration' => 'nullable|string|max:255',
-        'image' => 'nullable|string',
-        'instructor' => 'nullable|string|max:255',
-        'what_you_learn' => 'nullable|array',
-        'what_you_learn.*' => 'string',
-        'curriculum' => 'nullable|array',
-        'is_active' => 'sometimes|boolean',
-    ]);
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'category' => 'required|string|max:255',
+            'level' => 'required|string|max:255',
+            'price' => 'required|numeric|min:0',
+            'duration' => 'nullable|string|max:255',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'instructor' => 'nullable|string|max:255',
+            'what_you_learn' => 'nullable|array',
+            'what_you_learn.*' => 'string',
+            'curriculum' => 'nullable|array',
+            'is_active' => 'sometimes|boolean',
+        ]);
 
-    // Generate unique slug from course title
-    $baseSlug = Str::slug($validated['title']);
-    $slug = $baseSlug;
-    $counter = 1;
+        // Upload image to Laravel public storage
+        if ($request->hasFile('image')) {
+            $path = $request->file('image')->store('courses', 'public');
 
-    while (Course::where('slug', $slug)->exists()) {
-        $slug = $baseSlug . '-' . $counter;
-        $counter++;
-    }
+            $validated['image'] = asset(Storage::url($path));
+        }
 
-    $course = Course::create([
-        ...$validated,
-        'slug' => $slug,
-        'is_active' => $validated['is_active'] ?? true,
-    ]);
-
-    return response()->json([
-        'success' => true,
-        'message' => 'Course created successfully',
-        'data' => $course,
-    ], 201);
-    }
-
-    public function update(Request $request, $id)
-    {
-    $course = Course::findOrFail($id);
-
-    $validated = $request->validate([
-        'title' => 'sometimes|required|string|max:255',
-        'description' => 'nullable|string',
-        'category' => 'sometimes|required|string|max:255',
-        'level' => 'sometimes|required|string|max:255',
-        'price' => 'sometimes|required|numeric|min:0',
-        'duration' => 'nullable|string|max:255',
-        'image' => 'nullable|string',
-        'instructor' => 'nullable|string|max:255',
-        'what_you_learn' => 'nullable|array',
-        'what_you_learn.*' => 'string',
-        'curriculum' => 'nullable|array',
-        'is_active' => 'sometimes|boolean',
-    ]);
-
-    // Generate a new unique slug if title is updated
-    if (isset($validated['title'])) {
+        // Generate unique slug
         $baseSlug = Str::slug($validated['title']);
         $slug = $baseSlug;
         $counter = 1;
 
-        while (
-            Course::where('slug', $slug)
-                ->where('id', '!=', $course->id)
-                ->exists()
-        ) {
+        while (Course::where('slug', $slug)->exists()) {
             $slug = $baseSlug . '-' . $counter;
             $counter++;
         }
 
-        $validated['slug'] = $slug;
+        $course = Course::create([
+            ...$validated,
+            'slug' => $slug,
+            'is_active' => $validated['is_active'] ?? true,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Course created successfully',
+            'data' => $course,
+        ], 201);
     }
 
-    $course->update($validated);
 
-    return response()->json([
-        'success' => true,
-        'message' => 'Course updated successfully',
-        'data' => $course->fresh(),
-    ]);
+
+    public function update(Request $request, $id)
+    {
+        $course = Course::findOrFail($id);
+
+        $validated = $request->validate([
+            'title' => 'sometimes|required|string|max:255',
+            'description' => 'nullable|string',
+            'category' => 'sometimes|required|string|max:255',
+            'level' => 'sometimes|required|string|max:255',
+            'price' => 'sometimes|required|numeric|min:0',
+            'duration' => 'nullable|string|max:255',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'instructor' => 'nullable|string|max:255',
+            'what_you_learn' => 'nullable|array',
+            'what_you_learn.*' => 'string',
+            'curriculum' => 'nullable|array',
+            'is_active' => 'sometimes|boolean',
+        ]);
+
+        // Upload new image only when a file is selected
+        if ($request->hasFile('image')) {
+            $path = $request->file('image')->store('courses', 'public');
+
+            $validated['image'] = asset(Storage::url($path));
+        }
+
+        // Generate unique slug if title changes
+        if (isset($validated['title'])) {
+            $baseSlug = Str::slug($validated['title']);
+            $slug = $baseSlug;
+            $counter = 1;
+
+            while (
+                Course::where('slug', $slug)
+                    ->where('id', '!=', $course->id)
+                    ->exists()
+            ) {
+                $slug = $baseSlug . '-' . $counter;
+                $counter++;
+            }
+
+            $validated['slug'] = $slug;
+        }
+
+        $course->update($validated);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Course updated successfully',
+            'data' => $course->fresh(),
+        ]);
     }
+
 
     public function destroy($id)
     {
@@ -141,6 +160,17 @@ class AdminCourseController extends Controller
         'success' => true,
         'message' => 'Course deactivated successfully',
         'data' => $course->fresh(),
+    ]);
+    }
+
+    public function show($id)
+    {
+    $course = Course::findOrFail($id);
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Course details fetched successfully',
+        'data' => $course
     ]);
     }
 }

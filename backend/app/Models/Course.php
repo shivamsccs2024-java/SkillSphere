@@ -51,4 +51,9 @@ class Course extends Model
     {
         return $this->hasMany(Wishlist::class);
     }
+
+    public function materials(): HasMany
+    {
+        return $this->hasMany(CourseMaterial::class);
+    }
 }

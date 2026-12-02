@@ -20,6 +20,12 @@ class AdminDashboardController extends Controller
         // Total Courses
         $totalCourses = Course::count();
 
+        // Active Courses
+        $activeCourses = Course::where('is_active', true)->count();
+
+        // Inactive Courses
+        $inactiveCourses = Course::where('is_active', false)->count();
+
         // Total Student Enrollments (Exclude Admin)
         $totalEnrollments = Enrollment::whereHas('user', function ($query) {
             $query->where('role', 'user');
@@ -108,6 +114,8 @@ class AdminDashboardController extends Controller
             'data' => [
                 'total_students' => $totalStudents,
                 'total_courses' => $totalCourses,
+                'active_courses' => $activeCourses,
+                'inactive_courses' => $inactiveCourses, 
                 'total_enrollments' => $totalEnrollments,
                 'total_contact_messages' => $totalContactMessages,
 
