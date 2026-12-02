@@ -15,16 +15,22 @@ import {
 } from "lucide-react";
 
 import api from "../services/api";
+import "../styles/AdminDashboard.css";
 
 function AdminDashboard() {
     const [stats, setStats] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [refreshing, setRefreshing] = useState(false);
 
     // Fetch admin dashboard data
-    const fetchDashboardStats = async () => {
+    const fetchDashboardStats = async (isRefresh = false) => {
         try {
-            setLoading(true);
+            if (isRefresh) {
+                setRefreshing(true);
+            } else {
+                setLoading(true);
+            }
 
             const response = await api.get("/admin/dashboard");
 
@@ -37,7 +43,11 @@ function AdminDashboard() {
                 "Failed to load dashboard statistics"
             );
         } finally {
-            setLoading(false);
+            if (isRefresh) {
+                setRefreshing(false);
+            } else {
+                setLoading(false);
+            }
         }
     };
 
@@ -101,6 +111,20 @@ function AdminDashboard() {
             bg: "bg-success-subtle"
         },
         {
+            title: "Active Courses",
+            value: stats.active_courses ?? 0,
+            icon: CheckCircle,
+            color: "text-success",
+            bg: "bg-success-subtle"
+        },
+        {
+            title: "Inactive Courses",  
+            value: stats.inactive_courses ?? 0,
+            icon: Clock,
+            color: "text-warning",
+            bg: "bg-warning-subtle"
+        },
+        {
             title: "Total Enrollments",
             value: stats.total_enrollments,
             icon: GraduationCap,
@@ -155,10 +179,23 @@ function AdminDashboard() {
 
                 <button
                     className="btn btn-outline-primary"
-                    onClick={fetchDashboardStats}
+                    onClick={() => fetchDashboardStats(true)}
+                    disabled={refreshing}
                 >
-                    <RefreshCw size={16} className="me-2" />
-                    Refresh
+                    {refreshing ? (
+                        <>
+                            <LoaderCircle
+                                size={16}
+                                className="me-2 spinner-border-sm"
+                            />
+                            Refreshing...
+                        </>
+                    ) : (
+                        <>
+                            <RefreshCw size={16} className="me-2" />
+                            Refresh
+                        </>
+                    )}
                 </button>
 
             </div>
@@ -174,7 +211,7 @@ function AdminDashboard() {
                             className="col-12 col-sm-6 col-lg-4"
                             key={card.title}
                         >
-                            <div className="card border-0 shadow-sm h-100">
+                            <div className="card border-0 shadow-sm h-100 admin-stat-card">
 
                                 <div className="card-body p-4">
 

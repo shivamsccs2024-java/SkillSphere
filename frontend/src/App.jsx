@@ -19,6 +19,7 @@ import AdminContactMessages from "./pages/AdminContactMessages";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminStudents from "./pages/admin/AdminStudents";
 import AdminCourses from "./pages/admin/AdminCourses";
+import Wishlist from "./pages/Wishlist";
 
 function App() {
   return (
@@ -44,6 +45,7 @@ function App() {
             <Route path="/admin/dashboard" element={<AdminDashboard />}/>
             <Route path="/admin/students" element={<AdminStudents />}/>
             <Route path="/admin/courses" element={<AdminCourses />}/>
+            <Route path="/wishlist" element={<Wishlist />} />
           </Route>
 
           {/* Not Found */}

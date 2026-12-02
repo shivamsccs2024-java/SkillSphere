@@ -1,8 +1,66 @@
 
-import { Link } from "react-router-dom";
-import { Star, Clock, Users, ArrowRight } from "lucide-react";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
-function CourseCard({ course }) {
+import {
+  Star,
+  Clock,
+  Users,
+  ArrowRight,
+  Heart
+} from "lucide-react";
+
+import api from "../services/api";
+import { useAppContext } from "../context/AppContext";
+
+function CourseCard({
+  course,
+  isWishlisted = false,
+  onWishlistChange = () => {}
+}) {
+  const [wishlistLoading, setWishlistLoading] = useState(false);
+
+  const { isAuthenticated, user } = useAppContext();
+  const navigate = useNavigate();
+
+  const isAdmin = user?.role === "admin";
+
+  const handleWishlist = async () => {
+    if (!isAuthenticated) {
+      navigate("/login");
+      return;
+    }
+
+    if (isAdmin || wishlistLoading) return;
+
+    const nextStatus = !isWishlisted;
+
+    // Immediate UI update
+    onWishlistChange(course.id, nextStatus);
+
+    try {
+      setWishlistLoading(true);
+
+      if (nextStatus) {
+        await api.post(`/courses/${course.id}/wishlist`, {});
+      } else {
+        await api.delete(`/courses/${course.id}/wishlist`);
+      }
+    } catch (error) {
+      console.error("Wishlist update error:", error);
+
+      // Restore previous state if API fails
+      onWishlistChange(course.id, !nextStatus);
+
+      alert(
+        error.response?.data?.message ||
+        "Unable to update wishlist."
+      );
+    } finally {
+      setWishlistLoading(false);
+    }
+  };
+
   return (
     <div className="course-card">
 
@@ -12,6 +70,31 @@ function CourseCard({ course }) {
         <span className="course-level">
           {course.level}
         </span>
+
+        {isAuthenticated && !isAdmin && (
+          <button
+            type="button"
+            className="course-wishlist-btn"
+            onClick={handleWishlist}
+            disabled={wishlistLoading}
+            title={
+              isWishlisted
+                ? "Remove from Wishlist"
+                : "Add to Wishlist"
+            }
+            aria-label={
+              isWishlisted
+                ? "Remove from Wishlist"
+                : "Add to Wishlist"
+            }
+          >
+            <Heart
+              size={20}
+              fill={isWishlisted ? "#E11D48" : "none"}
+              color={isWishlisted ? "#E11D48" : "#64748B"}
+            />
+          </button>
+        )}
       </div>
 
       <div className="course-content">
@@ -34,7 +117,9 @@ function CourseCard({ course }) {
 
           <span>
             <Users size={15} />
-            {Number(course.students_count ?? course.students ?? 0).toLocaleString()}
+            {Number(
+              course.students_count ?? course.students ?? 0
+            ).toLocaleString()}
           </span>
 
           <span>
@@ -50,7 +135,10 @@ function CourseCard({ course }) {
             {course.oldPrice && <del>₹{course.oldPrice}</del>}
           </div>
 
-          <Link to={`/courses/${course.id}`} className="course-link">
+          <Link
+            to={`/courses/${course.id}`}
+            className="course-link"
+          >
             <ArrowRight size={20} />
           </Link>
 

@@ -11,6 +11,7 @@ import { useParams, Link, useNavigate } from "react-router-dom";import {
 
 import api from "../services/api";
 import { useAppContext } from "../context/AppContext";
+import CourseReviews from "../components/CourseReviews.jsx";
 
 function CourseDetails() {
   const { id } = useParams();
@@ -308,7 +309,8 @@ function CourseDetails() {
           </div>
         </div>
       </section>
-
+      {/* Course Reviews */}
+      <CourseReviews courseId={course.id} />
     </div>
   );
 }

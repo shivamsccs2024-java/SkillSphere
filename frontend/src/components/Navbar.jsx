@@ -12,7 +12,8 @@ import {
   LogOut,
   MessageSquare,
   ChevronDown,
-  Users
+  Users,
+  Heart
 } from "lucide-react";
 
 import { useState } from "react";
@@ -46,7 +47,6 @@ function Navbar() {
     navigate("/");
   };
 
-
   const adminLinks = [
     {
       name: "Admin Dashboard",
@@ -69,7 +69,6 @@ function Navbar() {
       icon: MessageSquare
     }
   ];
-  
 
   return (
     <nav className="navbar navbar-expand-lg bg-white border-bottom sticky-top">
@@ -133,6 +132,7 @@ function Navbar() {
                   aria-expanded={adminMenuOpen}
                 >
                   Admin
+
                   <ChevronDown
                     size={16}
                     className={adminMenuOpen ? "rotate-chevron" : ""}
@@ -176,6 +176,24 @@ function Navbar() {
 
             {isAuthenticated ? (
               <>
+
+                {/* Student Wishlist */}
+                {!isAdmin && (
+                  <NavLink
+                    to="/wishlist"
+                    className={({ isActive }) =>
+                      `btn btn-outline-primary d-flex align-items-center gap-2 ${
+                        isActive ? "active" : ""
+                      }`
+                    }
+                    onClick={closeMenu}
+                  >
+                    <Heart size={17} />
+                    My Wishlist
+                  </NavLink>
+                )}
+
+                {/* Profile Button */}
                 <Link
                   to="/profile"
                   className="profile-btn d-flex align-items-center gap-2"
@@ -185,6 +203,7 @@ function Navbar() {
                   {user?.name || "My Profile"}
                 </Link>
 
+                {/* Logout Button */}
                 <button
                   type="button"
                   className="btn btn-outline-danger d-flex align-items-center gap-2"
@@ -193,9 +212,11 @@ function Navbar() {
                   <LogOut size={17} />
                   Logout
                 </button>
+
               </>
             ) : (
               <>
+                {/* Login */}
                 <Link
                   to="/login"
                   className="btn btn-outline-primary"
@@ -204,6 +225,7 @@ function Navbar() {
                   Login
                 </Link>
 
+                {/* Register */}
                 <Link
                   to="/register"
                   className="btn btn-primary"

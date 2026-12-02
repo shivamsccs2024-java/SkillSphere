@@ -2344,3 +2344,37 @@
   }
 }
 
+
+/* Course Wishlist Button */
+
+.course-image {
+  position: relative;
+}
+
+.course-wishlist-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  transition: all 0.2s ease;
+  z-index: 2;
+}
+
+.course-wishlist-btn:hover {
+  transform: scale(1.1);
+  background: #fff1f2;
+}
+
+.course-wishlist-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

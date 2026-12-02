@@ -1,20 +1,29 @@
+
 import axios from "axios";
 
 const api = axios.create({
-    baseURL: "http://127.0.0.1:8000/api",
-    headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-    },
+  baseURL: "http://127.0.0.1:8000/api",
+  headers: {
+    "Content-Type": "application/json",
+    Accept: "application/json",
+  },
 });
 
-// Add this interceptor below axios.create()
+// Attach the latest logged-in user's token
 api.interceptors.request.use((config) => {
-    if (config.data instanceof FormData) {
-        delete config.headers["Content-Type"];
-    }
+  const token = localStorage.getItem("ss_token");
 
-    return config;
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  } else {
+    delete config.headers.Authorization;
+  }
+
+  if (config.data instanceof FormData) {
+    delete config.headers["Content-Type"];
+  }
+
+  return config;
 });
 
 export default api;

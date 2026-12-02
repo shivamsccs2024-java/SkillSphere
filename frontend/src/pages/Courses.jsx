@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
 import api from "../services/api";
 import CourseCard from "../components/CourseCard";
+import { useAppContext } from "../context/AppContext";
 
 function Courses() {
   const [courses, setCourses] = useState([]);
@@ -13,7 +14,13 @@ function Courses() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [sortBy, setSortBy] = useState("popular");
 
-  // Fetch courses from Laravel API
+  // Wishlist state
+  const [wishlistIds, setWishlistIds] = useState([]);
+
+  const { user, token, isAuthenticated } = useAppContext();
+  const isAdmin = user?.role === "admin";
+
+  // Fetch courses
   useEffect(() => {
     const fetchCourses = async () => {
       try {
@@ -22,7 +29,6 @@ function Courses() {
 
         const response = await api.get("/courses");
 
-        // Supports both { data: [...] } and direct array responses
         const courseData = Array.isArray(response.data)
           ? response.data
           : response.data?.data;
@@ -47,13 +53,59 @@ function Courses() {
     fetchCourses();
   }, []);
 
-  // Get unique categories from API courses
+  // Fetch wishlist only once per logged-in user
+  useEffect(() => {
+    let cancelled = false;
+
+    const fetchWishlist = async () => {
+      if (!isAuthenticated || isAdmin || !token || !user?.id) {
+        setWishlistIds([]);
+        return;
+      }
+
+      try {
+        const response = await api.get("/my-wishlist");
+
+        if (cancelled) return;
+
+        const items = response.data.data || [];
+
+        const ids = items.map((item) =>
+          Number(item.course_id ?? item.course?.id ?? item.id)
+        );
+
+        setWishlistIds(ids);
+      } catch (error) {
+        console.error("Wishlist fetch error:", error);
+        if (!cancelled) setWishlistIds([]);
+      }
+    };
+
+    fetchWishlist();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuthenticated, isAdmin, user?.id, token]);
+
+  // Update wishlist state after heart click
+  const handleWishlistChange = (courseId, added) => {
+    setWishlistIds((previous) => {
+      if (added) {
+        return previous.includes(Number(courseId))
+          ? previous
+          : [...previous, Number(courseId)];
+      }
+
+      return previous.filter((id) => id !== Number(courseId));
+    });
+  };
+
   const categories = [
     "All",
     ...new Set(courses.map((course) => course.category).filter(Boolean)),
   ];
 
-  // Search, category filter and sorting
   const filteredCourses = courses
     .filter((course) => {
       const search = searchTerm.toLowerCase();
@@ -99,7 +151,6 @@ function Courses() {
       <section className="courses-section">
         <div className="container">
 
-          {/* Search and Filters */}
           <div className="courses-toolbar">
             <div className="search-box">
               <Search size={18} />
@@ -137,14 +188,12 @@ function Courses() {
             </div>
           </div>
 
-          {/* Loading */}
           {loading && (
             <div className="courses-message">
               <p>Loading courses...</p>
             </div>
           )}
 
-          {/* Error */}
           {!loading && error && (
             <div className="courses-message error-message">
               <p>{error}</p>
@@ -154,7 +203,6 @@ function Courses() {
             </div>
           )}
 
-          {/* Courses */}
           {!loading && !error && (
             <>
               <div className="courses-result">
@@ -166,7 +214,12 @@ function Courses() {
               {filteredCourses.length > 0 ? (
                 <div className="courses-grid">
                   {filteredCourses.map((course) => (
-                    <CourseCard key={course.id} course={course} />
+                    <CourseCard
+                      key={course.id}
+                      course={course}
+                      isWishlisted={wishlistIds.includes(Number(course.id))}
+                      onWishlistChange={handleWishlistChange}
+                    />
                   ))}
                 </div>
               ) : (

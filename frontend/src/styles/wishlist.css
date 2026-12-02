@@ -1,0 +1,17 @@
+.wishlist-page {
+    min-height: 70vh;
+  }
+  
+  .wishlist-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  
+  .wishlist-empty {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 50px 20px;
+    text-align: center;
+  }
