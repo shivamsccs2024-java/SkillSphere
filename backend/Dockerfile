@@ -1,7 +1,9 @@
+
 FROM php:8.2-apache
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
+    ca-certificates \
     unzip \
     git \
     libpng-dev \
