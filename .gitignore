@@ -33,3 +33,4 @@ dist-ssr
 /backend/storage/*.key
 /backend/bootstrap/cache/*.php
 /backend/.phpunit.cache/
+/backend/certs/
