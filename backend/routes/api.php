@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\AdminDashboardController;
 use App\Http\Controllers\Api\AdminStudentController;
 use App\Http\Controllers\Api\AdminCourseController;
 use App\Http\Controllers\Api\AdminCourseMaterialController;
+use Illuminate\Support\Facades\DB;
 
 
 
@@ -114,3 +115,22 @@ Route::post('/logout', [AuthController::class, 'logout'])
 Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
+
+
+Route::get('/db-test', function () {
+    try {
+        DB::connection()->getPdo();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Database connected successfully!',
+            'database' => DB::connection()->getDatabaseName()
+        ]);
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Database connection failed!',
+            'error' => $e->getMessage()
+        ], 500);
+    }
+});
