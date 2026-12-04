@@ -6,6 +6,7 @@ RUN apt-get update && apt-get install -y \
     ca-certificates \
     unzip \
     git \
+    libonig-dev \
     libpng-dev \
     libjpeg62-turbo-dev \
     libfreetype6-dev \
@@ -14,7 +15,7 @@ RUN apt-get update && apt-get install -y \
     libxml2-dev \
     libcurl4-openssl-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install \
+    && docker-php-ext-install -j$(nproc) \
         pdo_mysql \
         mbstring \
         bcmath \
@@ -44,7 +45,7 @@ RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoload
 # Configure Apache port
 RUN sed -i 's/Listen 80/Listen 10000/' /etc/apache2/ports.conf
 
-# Set Apache document root to Laravel public folder
+# Configure Laravel public directory
 COPY apache-vhost.conf /etc/apache2/sites-available/000-default.conf
 
 # Set permissions
